@@ -1,1 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Style Studio: a dress-up + makeup game for kids, by Sunflower AI Studio (https://sunflowerstudio.net).
+     One self-contained file, no build step.
+     Everything is drawn as SVG from the state object S; looks are saved in localStorage (styleStudio.v1). -->
+<style>
+:root { --bg: #fff4fa; --panel: #ffffff; --ink: #3d2346; --mute: #8a6f94; --pink: #ff4d8d; --pink2: #ffd1e6;
+  --lilac: #b98cff; --line: #f1d3e6; --shadow: 0 6px 18px rgba(160, 60, 120, .14); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: "Fredoka", system-ui, sans-serif; color: var(--ink); background: radial-gradient(circle at 20% 0%, #ffe3f1, var(--bg) 45%), var(--bg); }
+button { font: inherit; color: inherit; cursor: pointer; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; }
+header h1 { margin: 0; font-size: 1.6rem; color: var(--pink); letter-spacing: .5px; }
+.challenge { flex: 1 1 360px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--panel);
+  border: 2px solid var(--line); border-radius: 16px; padding: 6px 10px; box-shadow: var(--shadow); }
+.challenge b { color: var(--pink); }
+.stars { margin-left: auto; font-weight: 600; }
+.pill { border: 2px solid var(--pink); background: #fff; color: var(--pink); border-radius: 999px; padding: 4px 12px; font-weight: 600; }
+.pill.solid { background: var(--pink); color: #fff; }
+.pill:hover { filter: brightness(1.05); transform: translateY(-1px); }
+main { display: grid; grid-template-columns: minmax(280px, 440px) 1fr; gap: 16px; padding: 0 16px 16px; align-items: start; }
+.stagebox { position: sticky; top: 8px; }
+.stage { position: relative; background: #fff; border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; border: 3px solid #fff; }
+#doll { display: block; width: 100%; height: auto; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.tools button { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 4px; font-weight: 600; box-shadow: var(--shadow); }
+.tools button:hover { border-color: var(--pink); }
+.panel { background: var(--panel); border-radius: 24px; box-shadow: var(--shadow); padding: 12px; min-width: 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tabs button { border: 0; background: var(--pink2); border-radius: 14px; padding: 8px 14px; font-weight: 600; font-size: 1rem; }
+.tabs button.on { background: var(--pink); color: #fff; }
+.group { margin: 10px 0 14px; }
+.group h3 { margin: 0 0 6px; font-size: 1rem; color: var(--mute); font-weight: 600; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.opt { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 6px 4px; display: grid; justify-items: center; gap: 2px; font-size: .85rem; }
+.opt .ic { font-size: 1.6rem; line-height: 1.2; }
+.opt.on { border-color: var(--pink); background: #fff0f7; box-shadow: 0 0 0 2px var(--pink2); }
+.opt:hover { border-color: var(--lilac); }
+.sw { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw button { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--line); padding: 0; }
+.sw button.on { box-shadow: 0 0 0 3px var(--pink); transform: scale(1.08); }
+.sw button.none { background: repeating-linear-gradient(45deg, #fff, #fff 5px, #f3d5e6 5px, #f3d5e6 10px); font-size: .7rem; color: var(--mute); }
+.look { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.look .card { position: relative; border: 2px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; padding: 0; }
+.look .card svg { display: block; width: 100%; height: auto; }
+.look .del { position: absolute; top: 2px; right: 2px; border: 0; background: #fff; border-radius: 50%; width: 24px; height: 24px; font-size: .8rem; }
+.muted { color: var(--mute); font-size: .9rem; }
+/* runway show */
+.stage.walk #doll { animation: walk .5s ease-in-out 8 alternate; }
+@keyframes walk { from { transform: translateY(0) scale(1); } to { transform: translateY(-10px) scale(1.02); } }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.stage.walk .flash { animation: flash 4s steps(1) 1; }
+@keyframes flash { 0%,8%,24%,40%,58%,76%,92% { opacity: 0; } 4%,20%,36%,54%,72%,88% { opacity: .7; } }
+.confetti { position: absolute; top: -40px; font-size: 26px; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(820px) rotate(540deg); } }
+.toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: var(--pink); color: #fff; padding: 10px 18px;
+  border-radius: 999px; font-weight: 600; box-shadow: var(--shadow); z-index: 20; opacity: 0; transition: opacity .3s; pointer-events: none; text-align: center; }
+.toast.show { opacity: 1; }
+.modal { position: fixed; inset: 0; background: rgba(61, 35, 70, .35); display: none; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
+.modal.show { display: flex; }
+.modal .box { background: #fff; border-radius: 24px; padding: 20px; max-width: 420px; width: 100%; box-shadow: var(--shadow); text-align: center; }
+.modal .big { font-size: 2.6rem; letter-spacing: 4px; }
+.modal h2 { margin: 6px 0; color: var(--pink); }
+.challenge, .panel, .stagebox { min-width: 0; }
+@media (max-width: 760px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .challenge { flex-basis: 100%; }
+  header h1 { font-size: 1.35rem; }
+  .stagebox { position: static; max-width: 420px; margin: 0 auto; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .stage.walk #doll, .stage.walk .flash, .confetti { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>👗 Style Studio</h1>
+  <div class="challenge">🎯 Style challenge: <b id="theme">…</b>
+    <button class="pill" id="newTheme" title="Pick another challenge">🔄 New</button>
+    <button class="pill solid" id="done">✅ I'm done!</button>
+    <span class="stars" id="stars">⭐ 0</span></div>
+</header>
+<main>
+  <section class="stagebox">
+    <div class="stage" id="stage"><svg id="doll" viewBox="0 0 400 720" role="img" aria-label="Your dress-up doll"></svg><div class="flash"></div></div>
+    <div class="tools">
+      <button id="runway">💃 Runway</button>
+      <button id="random">🎲 Surprise me</button>
+      <button id="undo">↩️ Undo</button>
+      <button id="save">⭐ Save look</button>
+      <button id="photo">📸 Photo</button>
+      <button id="reset">🧼 Start over</button>
+    </div>
+  </section>
+  <section class="panel">
+    <nav class="tabs" id="tabs"></nav>
+    <div id="opts"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<script>
+"use strict";
+/* ---------- palettes ---------- */
+const SKINS = ["#ffe0c7", "#f6caa6", "#e0ac80", "#c68a5c", "#8d5a3b", "#5c3a24"];
+const HAIRC = ["#1f1a1a", "#3b2417", "#6b3f22", "#9a3d1c", "#e7c068", "#ff8ccf", "#9b6bff", "#4fb0ff"];
+const EYEC = ["#6b4a2b", "#8a7a3a", "#3f8f5a", "#3a7bd5", "#7a8796", "#8a5cc8"];
+const CLOTH = ["#ff7eb6", "#ff4d6d", "#ff9f43", "#ffd93d", "#7bd88f", "#2ec4b6", "#4cc9f0", "#4361ee",
+  "#7a5cff", "#c77dff", "#ffffff", "#2b2d42", "#f4a6c1", "#a0522d"];
+const SHADOW = ["#ff7eb6", "#a66bff", "#58b4ff", "#e8b84a", "#5ccf8a", "#ffae7a"];
+const BLUSH = ["#ff6f91", "#ff9f80", "#ff7a59", "#e05780"];
+const LIPS = ["#ff5c9a", "#d62839", "#ff7a59", "#a4134b", "#d98c78", "#8e44ad"];
+const NAILS = ["#ff4d8d", "#d62839", "#7a5cff", "#4cc9f0", "#ffd93d", "#7bd88f", "#2b2d42", "#ffffff"];
+const PATTERNS = [["plain", "Plain", "⬜"], ["dots", "Dots", "⚪"], ["stripes", "Stripes", "〰️"], ["stars", "Stars", "⭐"], ["hearts", "Hearts", "💗"]];
+
+/* ---------- small helpers ---------- */
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(k < 1 ? v * k : v + (255 - v) * (k - 1))));
+  return "#" + [n >> 16, (n >> 8) & 255, n & 255].map((v) => f(v).toString(16).padStart(2, "0")).join("");
+}
+const P = (d, fill, stroke, extra = "") => `<path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="2" stroke-linejoin="round"` : ""} ${extra}/>`;
+const C = (cx, cy, r, fill, extra = "") => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${extra}/>`;
+const El = (cx, cy, rx, ry, fill, extra = "") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const Line = (d, color, w) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function star(cx, cy, r, fill, extra = "") {
+  let d = "";
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1); }
+  return P(d + "Z", fill, null, extra);
+}
+const sparkle = (cx, cy, r, fill) => P(`M${cx},${cy - r} Q${cx},${cy} ${cx + r},${cy} Q${cx},${cy} ${cx},${cy + r} Q${cx},${cy} ${cx - r},${cy} Q${cx},${cy} ${cx},${cy - r}Z`, fill);
+const heart = (cx, cy, s, fill, extra = "") => P(`M${cx},${cy + s * .9} C${cx - s * 1.4},${cy} ${cx - s * .9},${cy - s * 1.1} ${cx},${cy - s * .35} C${cx + s * .9},${cy - s * 1.1} ${cx + s * 1.4},${cy} ${cx},${cy + s * .9}Z`, fill, null, extra);
+function seeded(n, seed) { let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; return Array.from({ length: n }, () => [r(), r(), r()]); }
+const RAND_STARS = seeded(70, 7), RAND_SNOW = seeded(60, 11);
+
+/* ---------- body ---------- */
+const TORSO = "M146,256 Q200,240 254,256 L262,282 Q250,330 242,392 Q254,420 254,446 L146,446 Q146,420 158,392 Q150,330 138,282 Z";
+const LEG_L = "M150,440 L198,440 L193,642 L169,642 Z", LEG_R = "M202,440 L250,440 L231,642 L207,642 Z";
+const ARM_L = "M150,266 Q124,340 118,432", ARM_R = "M250,266 Q276,340 282,432";
+const SLV_SHORT_L = "M150,264 Q140,288 135,312", SLV_SHORT_R = "M250,264 Q260,288 265,312";
+const TOP_SHAPE = "M146,254 Q200,240 254,254 L264,282 Q252,330 244,400 L156,400 Q148,330 136,282 Z";
+const TANK_SHAPE = "M152,268 Q200,264 248,268 L258,290 Q250,335 244,400 L156,400 Q150,335 142,290 Z";
+const BODICE = "M150,256 Q200,244 250,256 L258,282 Q248,330 240,392 L160,392 Q152,330 142,282 Z";
+const LEGGINGS = "M158,384 L242,384 Q254,420 250,446 L231,642 L207,642 L201,466 L199,466 L193,642 L169,642 L150,446 Q146,420 158,384 Z";
+
+/* ---------- catalogs: [id, name, icon, tags, draw(f, o, st)] ---------- */
+// f = fill (color or pattern url), o = outline color
+const TOPS = [
+  ["tee", "T-shirt", "👕", ["beach", "sleepover"], (f, o, st) => P(TOP_SHAPE, f, o) + Line(SLV_SHORT_L, f, 34) + Line(SLV_SHORT_R, f, 34)
+    + P("M184,247 Q200,266 216,247 Z", st.skin)],
+  ["tank", "Tank top", "🎽", ["beach", "popstar"], (f, o) => P(TANK_SHAPE, f, o) + Line("M163,270 L169,250", f, 9) + Line("M237,270 L231,250", f, 9)],
+  ["hoodie", "Hoodie", "🧥", ["snow", "sleepover"], (f, o, st) => Line(ARM_L, f, 32) + Line(ARM_R, f, 32)
+    + P("M146,254 Q200,240 254,254 L264,282 Q254,340 248,412 L152,412 Q146,340 136,282 Z", f, o)
+    + El(118, 428, 17, 8, o) + El(282, 428, 17, 8, o) + P("M168,250 Q200,286 232,250 Q226,236 200,238 Q174,236 168,250 Z", shade(st.col.top, .85), o)
+    + P("M168,356 h64 l-6,34 h-52 Z", shade(st.col.top, .85), o) + Line("M192,262 L190,300", "#fff", 2.5) + Line("M208,262 L210,300", "#fff", 2.5)],
+  ["blouse", "Blouse", "👚", ["royal", "fairy"], (f, o) => P(TOP_SHAPE, f, o) + C(148, 272, 21, f, `stroke="${o}" stroke-width="2"`) + C(252, 272, 21, f, `stroke="${o}" stroke-width="2"`)
+    + [176, 186, 196, 206, 216, 224].map((x, i) => C(x, 250 + Math.abs(i - 2.5) * -2 + 6, 6, "#fff", `stroke="#f1d3e6"`)).join("")],
+  ["crop", "Crop top", "✨", ["popstar", "beach"], (f, o, st) => P("M146,254 Q200,240 254,254 L264,282 Q258,310 254,338 L146,338 Q142,310 136,282 Z", f, o)
+    + Line(SLV_SHORT_L, f, 32) + Line(SLV_SHORT_R, f, 32) + P("M184,247 Q200,266 216,247 Z", st.skin)],
+  ["sweater", "Sweater", "🧶", ["snow"], (f, o, st) => Line(ARM_L, f, 32) + Line(ARM_R, f, 32) + El(118, 428, 17, 8, o) + El(282, 428, 17, 8, o)
+    + P("M146,254 Q200,240 254,254 L264,282 Q254,340 248,410 L152,410 Q146,340 136,282 Z", f, o)
+    + P("M152,396 L248,396 L248,410 L152,410 Z", shade(st.col.top, .82)) + P("M180,246 Q200,268 220,246 Q200,256 180,246 Z", shade(st.col.top, .82), o)],
+];
+const BOTTOMS = [
+  ["skirt", "Twirl skirt", "💃", ["popstar", "fairy"], (f, o, st) => P("M158,384 L242,384 L282,505 Q200,522 118,505 Z", f, o) + P("M158,384 L242,384 L244,396 L156,396 Z", shade(st.col.bottom, .8))],
+  ["pleated", "Pleated skirt", "🏫", ["royal"], (f, o) => P("M158,384 L242,384 L266,525 L134,525 Z", f, o)
+    + [170, 186, 200, 214, 230].map((x) => Line(`M${x},392 L${x + (x - 200) * .35},522`, o, 1.5)).join("")],
+  ["jeans", "Jeans", "👖", ["snow", "popstar"], (f, o) => P("M158,384 L242,384 Q254,420 252,446 L234,642 L206,642 L202,470 L198,470 L194,642 L166,642 L148,446 Q146,420 158,384 Z", f, o)
+    + Line("M158,396 L242,396", o, 2) + Line("M186,398 Q182,416 166,418", o, 1.5) + Line("M214,398 Q218,416 234,418", o, 1.5)],
+  ["shorts", "Shorts", "🩳", ["beach"], (f, o) => P("M158,384 L242,384 Q254,420 254,478 L206,482 L200,456 L194,482 L146,478 Q146,420 158,384 Z", f, o) + Line("M158,396 L242,396", o, 2)],
+  ["leggings", "Leggings", "🧘", ["snow", "hero", "sleepover"], (f, o) => P(LEGGINGS, f, o)],
+  ["tutu", "Tutu", "🩰", ["fairy", "popstar"], (f, o, st) => {
+    let s = "";
+    for (let r = 0; r < 3; r++) for (let x = 128 + r * 4; x <= 272 - r * 4; x += 18) s += C(x, 470 - r * 26, 18, r === 2 ? f : shade(st.col.bottom, 1 + (2 - r) * .12), `opacity=".92"`);
+    return s + P("M158,384 L242,384 L246,414 L154,414 Z", f, o);
+  }],
+];
+const DRESSES = [
+  ["none", "No dress", "🚫", [], () => ""],
+  ["gown", "Ball gown", "👸", ["royal"], (f, o, st) => P("M160,386 L240,386 Q298,520 332,676 Q200,708 68,676 Q102,520 160,386 Z", f, o)
+    + Line("M180,420 Q160,560 140,684", shade(st.col.dress, 1.25), 3) + Line("M220,420 Q240,560 260,684", shade(st.col.dress, 1.25), 3)
+    + P(BODICE, f, o) + C(148, 272, 21, f, `stroke="${o}" stroke-width="2"`) + C(252, 272, 21, f, `stroke="${o}" stroke-width="2"`)
+    + P("M200,392 L178,380 L178,406 Z", shade(st.col.dress, .75)) + P("M200,392 L222,380 L222,406 Z", shade(st.col.dress, .75)) + C(200, 392, 6, shade(st.col.dress, .6))],
+  ["sundress", "Sundress", "🌻", ["beach", "fairy"], (f, o) => Line("M163,270 L169,250", f, 8) + Line("M237,270 L231,250", f, 8)
+    + P("M152,268 Q200,264 248,268 L256,290 Q248,335 240,386 L292,545 Q200,566 108,545 L160,386 Q152,335 144,290 Z", f, o)],
+  ["sparkle", "Party dress", "🪩", ["popstar", "royal"], (f, o) => P(BODICE, f, o) + P("M160,386 L240,386 Q258,430 254,480 L146,480 Q142,430 160,386 Z", f, o)
+    + [[176, 300], [222, 320], [190, 350], [214, 270], [168, 420], [230, 440], [200, 400], [184, 460], [218, 470]].map(([x, y]) => sparkle(x, y, 6, "#fff")).join("")],
+  ["mermaid", "Mermaid gown", "🧜", ["royal", "beach"], (f, o, st) => P("M160,386 L240,386 Q254,440 244,560 Q268,620 296,666 Q200,684 104,666 Q132,620 156,560 Q146,440 160,386 Z", f, o)
+    + [420, 460, 500, 540].map((y) => Line(`M170,${y} Q185,${y + 10} 200,${y} Q215,${y + 10} 230,${y}`, shade(st.col.dress, 1.3), 2)).join("") + P(BODICE, f, o)],
+  ["hero", "Super suit", "🦸", ["hero"], (f, o, st) => P(LEGGINGS, f, o) + Line(ARM_L, f, 30) + Line(ARM_R, f, 30) + P(TOP_SHAPE, f, o)
+    + P("M158,384 L242,384 L244,398 L156,398 Z", "#ffd34d") + star(200, 318, 26, "#ffd34d", `stroke="#c99a1a" stroke-width="2"`)],
+  ["pinafore", "Pinafore", "🎀", ["fairy"], (f, o, st) => P(TOP_SHAPE, "#ffffff", "#e6d6e0") + Line(SLV_SHORT_L, "#ffffff", 34) + Line(SLV_SHORT_R, "#ffffff", 34)
+    + P("M184,247 Q200,266 216,247 Z", st.skin) + Line("M170,282 L164,256", f, 8) + Line("M230,282 L236,256", f, 8)
+    + P("M166,282 L234,282 L240,392 L160,392 Z", f, o) + P("M158,384 L242,384 L280,512 Q200,528 120,512 Z", f, o) + C(200, 320, 7, "#fff")],
+];
+function shoe(kind, fx, f, o) {
+  switch (kind) {
+    case "sneakers": return P(`M${fx - 20},652 Q${fx - 21},634 ${fx - 4},634 Q${fx + 22},638 ${fx + 22},652 Z`, f, o)
+      + `<rect x="${fx - 21}" y="649" width="44" height="8" rx="4" fill="#fff" stroke="#ddd"/>` + Line(`M${fx - 8},640 L${fx + 4},640 M${fx - 6},645 L${fx + 6},645`, o, 1.5);
+    case "flats": return El(fx, 650, 21, 9, f, `stroke="${o}" stroke-width="2"`) + C(fx, 645, 4, shade(f.startsWith("url") ? "#ff7eb6" : f, .75));
+    case "boots": return P(`M${fx - 14},596 L${fx + 12},596 L${fx + 12},640 Q${fx + 25},644 ${fx + 24},657 L${fx - 18},657 Q${fx - 17},640 ${fx - 14},640 Z`, f, o) + Line(`M${fx - 14},604 L${fx + 12},604`, o, 2);
+    case "sandals": return El(fx, 655, 21, 4, "#c98a5a") + Line(`M${fx - 16},648 L${fx + 14},642`, f, 5) + Line(`M${fx - 12},654 L${fx - 12},640`, f, 4);
+    case "heels": return P(`M${fx - 20},654 Q${fx - 20},638 ${fx - 2},638 Q${fx + 20},641 ${fx + 21},654 Z`, f, o) + `<rect x="${fx + 13}" y="652" width="5" height="12" fill="${o}"/>` + sparkle(fx - 4, 645, 5, "#fff");
+    case "slippers": return El(fx, 648, 25, 13, f, `stroke="${o}" stroke-width="2"`) + El(fx - 8, 630, 5, 12, f, `stroke="${o}" stroke-width="2"`)
+      + El(fx + 6, 630, 5, 12, f, `stroke="${o}" stroke-width="2"`) + C(fx - 6, 646, 2, "#3d2346") + C(fx + 6, 646, 2, "#3d2346") + C(fx, 652, 2.5, "#ff7eb6");
+  }
+  return "";
+}
+const SHOES = [["sneakers", "Sneakers", "👟", ["hero", "popstar"]], ["flats", "Ballet flats", "🩰", ["royal", "fairy"]], ["boots", "Boots", "🥾", ["snow", "hero"]],
+  ["sandals", "Sandals", "🩴", ["beach"]], ["heels", "Party shoes", "👠", ["royal", "popstar"]], ["slippers", "Bunny slippers", "🐰", ["sleepover"]]];
+const HAIRS = [["long", "Long", "👩"], ["ponytail", "Ponytail", "🎀"], ["puffs", "Puffs", "🌸"], ["curly", "Curly", "🌀"], ["bob", "Bob", "💇"], ["braids", "Braids", "🪢"], ["bun", "Bun", "🍩"]];
+const EXPR = [["smile", "Smile", "🙂"], ["big", "Big smile", "😄"], ["wink", "Wink", "😉"]];
+const HEADS = [["none", "None", "🚫", []], ["bow", "Bow", "🎀", ["fairy", "popstar"]], ["tiara", "Tiara", "👑", ["royal"]], ["flowers", "Flower crown", "🌼", ["fairy"]],
+  ["sunhat", "Sun hat", "👒", ["beach"]], ["beanie", "Beanie", "🧢", ["snow"]], ["catears", "Cat ears", "🐱", ["sleepover", "popstar"]], ["headband", "Headband", "➰", []]];
+const GLASSES = [["none", "None", "🚫", []], ["round", "Round glasses", "👓", []], ["hearts", "Heart shades", "😍", ["beach", "popstar"]], ["stars", "Star shades", "🤩", ["popstar", "hero"]]];
+const EARS = [["none", "None", "🚫", []], ["pearls", "Pearls", "⚪", ["royal"]], ["hoops", "Hoops", "⭕", ["popstar"]], ["stars", "Stars", "⭐", ["hero", "popstar"]], ["hearts", "Hearts", "💖", ["fairy"]]];
+const NECKS = [["none", "None", "🚫", []], ["pearls", "Pearl necklace", "📿", ["royal"]], ["heart", "Heart locket", "💝", ["fairy"]], ["scarf", "Scarf", "🧣", ["snow"]], ["choker", "Choker", "🖤", ["popstar"]]];
+const HANDS = [["none", "None", "🚫", []], ["purse", "Purse", "👛", ["royal", "popstar"]], ["wand", "Magic wand", "🪄", ["fairy", "royal"]], ["bouquet", "Flowers", "💐", ["fairy", "royal"]],
+  ["mic", "Microphone", "🎤", ["popstar"]], ["balloon", "Balloon", "🎈", []], ["icecream", "Ice cream", "🍦", ["beach"]], ["teddy", "Teddy", "🧸", ["sleepover"]]];
+const BACKS = [["none", "None", "🚫", []], ["fairy", "Fairy wings", "🧚", ["fairy"]], ["butterfly", "Butterfly wings", "🦋", ["fairy"]], ["cape", "Cape", "🦸", ["hero"]]];
+const SCENES = [["bedroom", "Bedroom", "🛏️", ["sleepover"]], ["runway", "Runway", "🎤", ["popstar"]], ["beach", "Beach", "🏖️", ["beach"]], ["garden", "Garden", "🌷", ["fairy"]],
+  ["ballroom", "Ballroom", "🏰", ["royal"]], ["snowy", "Snow day", "❄️", ["snow"]], ["space", "Space", "🚀", ["hero"]]];
+const THEMES = { beach: "Beach day 🏖️", royal: "Royal ball 👑", snow: "Snow day ❄️", hero: "Superhero 🦸", fairy: "Fairy garden 🧚", popstar: "Pop star 🎤", sleepover: "Sleepover 🌙" };
+
+/* ---------- state ---------- */
+const DEFAULT = { skin: SKINS[1], hair: "long", hairC: HAIRC[2], eyes: EYEC[0], expr: "smile",
+  top: "tee", bottom: "skirt", dress: "none", shoes: "sneakers",
+  col: { top: "#ff7eb6", bottom: "#7a5cff", dress: "#ff9ad5", shoes: "#ffffff" },
+  pat: { top: "plain", bottom: "plain", dress: "plain", shoes: "plain" },
+  shadow: "none", liner: false, blush: "none", lips: "none", nails: "none", glitter: false, gem: "none",
+  head: "none", glasses: "none", ears: "none", neck: "none", hand: "none", back: "none", scene: "bedroom" };
+const KEY = "styleStudio.v1";
+let S = JSON.parse(JSON.stringify(DEFAULT)), SAVE = { looks: [], stars: 0, theme: "beach", current: null }, HIST = [];
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") SAVE = Object.assign(SAVE, s); } catch (e) { }
+if (SAVE.current) S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), SAVE.current, { col: Object.assign({}, DEFAULT.col, SAVE.current.col), pat: Object.assign({}, DEFAULT.pat, SAVE.current.pat) });
+function persist() { SAVE.current = S; try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { } }
+
+/* ---------- drawing ---------- */
+function patDefs(st, px) {
+  let o = "";
+  for (const cat of ["top", "bottom", "dress", "shoes"]) {
+    const p = st.pat[cat], c = st.col[cat], w = c.toLowerCase() === "#ffffff" ? "#ff9ad5" : "#ffffff";
+    if (!p || p === "plain") continue;
+    let inner = `<rect width="18" height="18" fill="${c}"/>`;
+    if (p === "dots") inner += C(9, 9, 3.2, w, `opacity=".8"`);
+    if (p === "stripes") inner += `<rect y="0" width="18" height="6" fill="${w}" opacity=".45"/>`;
+    if (p === "stars") inner += star(9, 9, 4.5, w, `opacity=".85"`);
+    if (p === "hearts") inner += heart(9, 9, 4, w, `opacity=".85"`);
+    o += `<pattern id="${px}p-${cat}" width="18" height="18" patternUnits="userSpaceOnUse">${inner}</pattern>`;
+  }
+  return o;
+}
+const fillOf = (st, px, cat) => (st.pat[cat] && st.pat[cat] !== "plain" ? `url(#${px}p-${cat})` : st.col[cat]);
+const outOf = (st, cat) => shade(st.col[cat] === "#ffffff" ? "#d8c8d4" : st.col[cat], .7);
+
+function scene(id, px) {
+  switch (id) {
+    case "bedroom": return `<rect width="400" height="720" fill="#ffd6e8"/>` + [60, 140, 300, 360].map((x, i) => heart(x, 60 + (i % 2) * 40, 8, "#ffb3d1")).join("")
+      + `<rect x="262" y="90" width="112" height="130" rx="8" fill="#bfe6ff" stroke="#fff" stroke-width="8"/><path d="M318,90 V220 M262,155 H374" stroke="#fff" stroke-width="6"/>`
+      + `<rect y="560" width="400" height="160" fill="#e8b98d"/><rect x="0" y="470" width="120" height="110" rx="14" fill="#ff8cc6"/><rect x="0" y="452" width="60" height="40" rx="12" fill="#fff"/>`
+      + El(200, 670, 170, 30, "#c77dff", `opacity=".45"`);
+    case "runway": return `<rect width="400" height="720" fill="#2b1d3a"/>` + [70, 200, 330].map((x) => P(`M${x - 14},0 L${x + 14},0 L${x + 90},560 L${x - 90},560 Z`, "rgba(255,250,210,.10)")).join("")
+      + [40, 90, 140, 260, 310, 360].map((x) => C(x, 18, 6, "#ffe98a")).join("") + P("M140,560 L260,560 L340,720 L60,720 Z", "#ecebf5")
+      + [20, 50, 350, 380, 35, 365].map((x, i) => C(x, 600 + (i > 3 ? 60 : (i % 2) * 30), 18, "#4a3560")).join("");
+    case "beach": return `<defs><linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcfff"/><stop offset="1" stop-color="#dff5ff"/></linearGradient></defs>`
+      + `<rect width="400" height="720" fill="url(#${px}sky)"/>` + C(330, 90, 40, "#ffd93d") + `<rect y="430" width="400" height="140" fill="#2ec4b6"/>`
+      + [450, 490, 530].map((y) => Line(`M0,${y} Q50,${y - 8} 100,${y} T200,${y} T300,${y} T400,${y}`, "#bff3ee", 3)).join("") + `<rect y="560" width="400" height="160" fill="#f7dfa5"/>`
+      + Line("M50,600 Q40,470 70,380", "#9b6b3d", 14) + [[-60, -20], [-30, -50], [20, -45], [50, -15], [0, -60]].map(([dx, dy]) => Line(`M70,380 Q${70 + dx / 2},${380 + dy - 10} ${70 + dx},${380 + dy + 25}`, "#3fae5a", 12)).join("");
+    case "garden": return `<rect width="400" height="720" fill="#bfe9ff"/>` + [[80, 80], [300, 130]].map(([x, y]) => C(x, y, 26, "#fff") + C(x + 26, y + 4, 22, "#fff") + C(x - 24, y + 6, 18, "#fff")).join("")
+      + `<rect y="520" width="400" height="200" fill="#7bd88f"/><rect x="330" y="300" width="22" height="230" fill="#9b6b3d"/>` + C(340, 280, 60, "#3fae5a") + C(300, 320, 40, "#4cc06a")
+      + RAND_STARS.slice(0, 22).map(([a, b, c]) => { const x = 10 + a * 380, y = 540 + b * 170; return Line(`M${x},${y} L${x},${y + 14}`, "#2e8b45", 2) + C(x, y, 6, ["#ff7eb6", "#ffd93d", "#c77dff", "#ff9f43"][Math.floor(c * 4)]); }).join("");
+    case "ballroom": return `<defs><linearGradient id="${px}ball" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2470"/><stop offset="1" stop-color="#7b4fc9"/></linearGradient></defs>`
+      + `<rect width="400" height="720" fill="url(#${px}ball)"/><rect x="20" y="80" width="40" height="480" fill="#e9dcff"/><rect x="340" y="80" width="40" height="480" fill="#e9dcff"/>`
+      + Line("M200,0 L200,40", "#ffd34d", 3) + El(200, 50, 60, 14, "#ffd34d") + [150, 175, 200, 225, 250].map((x) => C(x, 66, 6, "#fff3b0")).join("")
+      + Array.from({ length: 10 }, (_, i) => `<rect x="${i * 40}" y="560" width="40" height="160" fill="${i % 2 ? "#f3e9ff" : "#d9c8f5"}"/>`).join("")
+      + RAND_STARS.slice(0, 18).map(([a, b]) => sparkle(20 + a * 360, 100 + b * 400, 4, "#fff6c9")).join("");
+    case "snowy": return `<rect width="400" height="720" fill="#cfe7ff"/>` + [[60, 520], [120, 500], [330, 510]].map(([x, y]) => P(`M${x},${y - 140} L${x + 45},${y} L${x - 45},${y} Z`, "#2e8b57")).join("")
+      + `<rect y="540" width="400" height="180" fill="#ffffff"/>` + RAND_SNOW.map(([a, b, c]) => C(a * 400, b * 700, 2 + c * 3, "#fff", `opacity=".9"`)).join("");
+    case "space": return `<rect width="400" height="720" fill="#0b1030"/>` + RAND_STARS.map(([a, b, c]) => C(a * 400, b * 600, .8 + c * 1.8, "#fff", `opacity="${.5 + c / 2}"`)).join("")
+      + C(320, 120, 46, "#ff9ad5") + El(320, 122, 74, 12, "none", `stroke="#ffd93d" stroke-width="5" transform="rotate(-18 320 122)"`) + C(70, 200, 18, "#c7d2fe")
+      + P("M0,600 Q200,560 400,600 L400,720 L0,720 Z", "#8c8fa8") + C(90, 650, 14, "#787b94") + C(300, 680, 20, "#787b94");
+  }
+  return "";
+}
+function backItem(st) {
+  const cape = (c) => P("M150,256 Q118,450 96,650 Q200,676 304,650 Q282,450 250,256 Z", c, shade(c, .7));
+  let s = st.dress === "hero" ? cape(shade(st.col.dress, .75)) : "";
+  if (st.back === "cape") s += cape("#d62839");
+  const wing = (c1, c2, dots) => [-1, 1].map((k) => {
+    const x = 200 + k * 76;
+    return El(x, 270, 66, 34, c1, `stroke="#fff" stroke-width="3" transform="rotate(${k * 32} ${x} 270)"`)
+      + El(200 + k * 64, 350, 42, 24, c2, `stroke="#fff" stroke-width="3" transform="rotate(${k * -28} ${200 + k * 64} 350)"`)
+      + (dots ? C(200 + k * 96, 262, 9, "#fff", `opacity=".8"`) + C(200 + k * 70, 352, 6, "#fff", `opacity=".8"`) : "");
+  }).join("");
+  if (st.back === "fairy") s += wing("rgba(170,225,255,.6)", "rgba(210,190,255,.6)", false);
+  if (st.back === "butterfly") s += wing("#ff9ad5", "#c77dff", true);
+  return s;
+}
+function hairBack(st) {
+  const h = st.hairC, d = shade(h, .7);
+  switch (st.hair) {
+    case "long": return P("M134,150 Q128,58 200,56 Q272,58 266,150 L276,380 Q238,398 200,392 Q162,398 124,380 Z", h, d);
+    case "ponytail": return P("M134,150 Q130,62 200,60 Q270,62 266,150 L260,200 L140,200 Z", h, d)
+      + P("M232,84 Q314,92 302,252 Q294,304 268,298 Q288,200 238,124 Z", h, d) + C(238, 98, 9, "#ff4d8d");
+    case "puffs": return C(136, 84, 44, h, `stroke="${d}" stroke-width="2"`) + C(264, 84, 44, h, `stroke="${d}" stroke-width="2"`) + P("M134,150 Q130,62 200,60 Q270,62 266,150 Z", h);
+    case "curly": return [[130, 120, 42], [270, 120, 42], [152, 70, 40], [248, 70, 40], [200, 54, 44], [122, 190, 40], [278, 190, 40], [128, 252, 36], [272, 252, 36], [142, 304, 30], [258, 304, 30]]
+      .map(([x, y, r]) => C(x, y, r, h, `stroke="${d}" stroke-width="2"`)).join("");
+    case "bob": return P("M132,150 Q128,60 200,58 Q272,60 268,150 L272,236 Q236,250 200,246 Q164,250 128,236 Z", h, d);
+    case "braids": return P("M134,150 Q130,60 200,58 Q270,60 266,150 L262,200 L138,200 Z", h, d);
+    case "bun": return C(200, 52, 32, h, `stroke="${d}" stroke-width="2"`) + P("M134,150 Q130,62 200,60 Q270,62 266,150 L262,190 L138,190 Z", h, d);
+  }
+  return "";
+}
+function hairFront(st) {
+  const h = st.hairC, d = shade(h, .7);
+  const bangs = P("M136,150 Q134,72 200,70 Q266,72 264,150 Q252,112 226,104 Q214,124 186,120 Q160,118 150,104 Q138,120 136,150 Z", h, d);
+  const swept = P("M136,152 Q132,70 200,68 Q268,70 264,152 Q248,104 200,110 Q170,116 152,140 Q144,130 136,152 Z", h, d);
+  const middle = P("M138,146 Q136,76 200,72 Q264,76 262,146 Q236,98 200,98 Q164,98 138,146 Z", h, d) + Line("M200,74 L200,98", d, 2);
+  switch (st.hair) {
+    case "long": case "bob": return bangs;
+    case "ponytail": case "bun": return swept;
+    case "puffs": return middle;
+    case "curly": return [140, 160, 180, 200, 220, 240, 260].map((x, i) => C(x, 92 + Math.abs(i - 3) * 6, 18, h, `stroke="${d}" stroke-width="1.5"`)).join("");
+    case "braids": return middle + [-1, 1].map((k) => Array.from({ length: 9 }, (_, i) => El(200 + k * (50 + i * .5), 206 + i * 22, 12, 13, h, `stroke="${d}" stroke-width="1.5"`)).join("")
+      + C(200 + k * 54, 404, 6, "#ff4d8d") + P(`M${200 + k * 54 - 8},410 L${200 + k * 54 + 8},410 L${200 + k * 54},430 Z`, h)).join("");
+  }
+  return "";
+}
+function face(st) {
+  let s = "";
+  if (st.blush !== "none") s += El(160, 188, 14, 8, st.blush, `opacity=".5"`) + El(240, 188, 14, 8, st.blush, `opacity=".5"`);
+  if (st.shadow !== "none") s += El(176, 146, 18, 10, st.shadow, `opacity=".6"`) + El(224, 146, 18, 10, st.shadow, `opacity=".6"`);
+  const eye = (x) => El(x, 158, 13, 15, "#fff") + C(x, 160, 9, st.eyes) + C(x, 160, 4.5, "#1f1a1a") + C(x - 3, 155, 2.6, "#fff");
+  s += eye(176);
+  s += st.expr === "wink" ? Line("M212,160 Q224,150 236,160", "#3d2346", 3) : eye(224);
+  const lid = st.liner ? 3.6 : 2;
+  s += Line("M162,152 Q176,140 191,150", "#3d2346", lid) + (st.expr === "wink" ? "" : Line("M209,150 Q224,140 238,152", "#3d2346", lid));
+  if (st.liner) s += Line("M161,151 L154,146 M164,147 L158,141", "#3d2346", 2.2) + (st.expr === "wink" ? Line("M236,159 L242,155", "#3d2346", 2.2) : Line("M239,151 L246,146 M236,147 L242,141", "#3d2346", 2.2));
+  const brow = shade(st.hairC, .75);
+  s += Line("M162,130 Q176,122 190,130", brow, 4) + Line("M210,130 Q224,122 238,130", brow, 4) + Line("M197,180 Q200,184 203,180", shade(st.skin, .7), 2);
+  const lip = st.lips === "none" ? "#d77a7a" : st.lips;
+  if (st.expr === "big") s += P("M184,196 Q200,220 216,196 Z", "#7a2a3a", lip, `stroke-width="3"`) + P("M187,197 L213,197 L211,202 L189,202 Z", "#fff");
+  else s += st.lips === "none" ? Line("M186,198 Q200,208 214,198", lip, 3) : P("M184,197 Q200,212 216,197 Q200,203 184,197 Z", lip) + P("M188,197 Q194,192 200,196 Q206,192 212,197 Z", shade(lip, .85));
+  if (st.glitter) s += [[156, 140], [244, 140], [150, 168], [250, 168], [166, 126], [234, 126]].map(([x, y]) => sparkle(x, y, 4.5, "#fff3a8")).join("");
+  if (st.gem === "heart") s += heart(244, 196, 6, "#ff4d8d");
+  if (st.gem === "star") s += star(244, 196, 8, "#ffd34d");
+  if (st.gem === "rainbow") s += ["#ff4d6d", "#ffd93d", "#4cc9f0"].map((c, i) => Line(`M${234 + i * 2},200 Q244,${188 + i * 2} ${254 - i * 2},200`, c, 2.5)).join("");
+  return s;
+}
+function headItem(st) {
+  switch (st.head) {
+    case "bow": return P("M240,84 L212,64 L214,104 Z", "#ff4d8d", "#c9306a") + P("M240,84 L268,64 L266,104 Z", "#ff4d8d", "#c9306a") + C(240, 84, 8, "#c9306a");
+    case "tiara": return P("M160,86 L170,62 L182,78 L200,50 L218,78 L230,62 L240,86 Q200,76 160,86 Z", "#ffd34d", "#c99a1a") + C(200, 66, 5.5, "#ff4d8d") + C(171, 74, 3.5, "#4cc9f0") + C(229, 74, 3.5, "#4cc9f0");
+    case "flowers": return Array.from({ length: 9 }, (_, i) => {
+      const a = Math.PI * (1.08 + .84 * i / 8), x = 200 + 70 * Math.cos(a), y = 132 + 72 * Math.sin(a), c = ["#ff7eb6", "#ffd93d", "#c77dff", "#ff9f43"][i % 4];
+      return El(x + 8, y + 6, 7, 4, "#4cc06a") + [0, 1, 2, 3, 4].map((p) => C(x + 7 * Math.cos(p * 1.257), y + 7 * Math.sin(p * 1.257), 5.5, c)).join("") + C(x, y, 4, "#fff3a8");
+    }).join("");
+    case "sunhat": return P("M146,96 Q148,36 200,34 Q252,36 254,96 Z", "#f6d98a", "#c9a24a") + El(200, 98, 112, 22, "#f6d98a", `stroke="#c9a24a" stroke-width="2"`) + P("M147,84 L253,84 L254,96 L146,96 Z", "#ff7eb6");
+    case "beanie": return P("M132,120 Q134,38 200,36 Q266,38 268,120 Z", "#4cc9f0", "#2a8fb3") + `<rect x="128" y="104" width="144" height="22" rx="10" fill="#2a8fb3"/>` + C(200, 32, 16, "#fff", `stroke="#ddd"`);
+    case "catears": return Line("M138,118 Q200,58 262,118", "#2b2d42", 7) + P("M142,100 L148,44 L180,78 Z", "#2b2d42") + P("M151,88 L154,60 L170,78 Z", "#ff9ad5")
+      + P("M258,100 L252,44 L220,78 Z", "#2b2d42") + P("M249,88 L246,60 L230,78 Z", "#ff9ad5");
+    case "headband": return Line("M138,120 Q200,54 262,120", "#ff4d8d", 9);
+  }
+  return "";
+}
+function glasses(st) {
+  switch (st.glasses) {
+    case "round": return C(176, 158, 19, "rgba(255,255,255,.15)", `stroke="#2b2d42" stroke-width="4"`) + C(224, 158, 19, "rgba(255,255,255,.15)", `stroke="#2b2d42" stroke-width="4"`)
+      + Line("M195,156 Q200,151 205,156", "#2b2d42", 3) + Line("M157,154 L138,150 M243,154 L262,150", "#2b2d42", 3);
+    case "hearts": return heart(176, 160, 20, "#ff2d6f", `opacity=".88"`) + heart(224, 160, 20, "#ff2d6f", `opacity=".88"`) + Line("M195,152 L205,152", "#c9306a", 3);
+    case "stars": return star(176, 158, 25, "#ffd34d", `opacity=".92" stroke="#c99a1a" stroke-width="2"`) + star(224, 158, 25, "#ffd34d", `opacity=".92" stroke="#c99a1a" stroke-width="2"`);
+  }
+  return "";
+}
+function earrings(st) {
+  const both = (fn) => fn(134) + fn(266);
+  switch (st.ears) {
+    case "pearls": return both((x) => C(x, 176, 5, "#fff", `stroke="#d8d2d8"`));
+    case "hoops": return both((x) => C(x, 186, 10, "none", `stroke="#e3b23c" stroke-width="3"`));
+    case "stars": return both((x) => Line(`M${x},174 L${x},184`, "#e3b23c", 2) + star(x, 192, 8, "#ffd34d"));
+    case "hearts": return both((x) => Line(`M${x},174 L${x},182`, "#e3b23c", 2) + heart(x, 190, 7, "#ff4d8d"));
+  }
+  return "";
+}
+function necklace(st) {
+  switch (st.neck) {
+    case "pearls": return Array.from({ length: 9 }, (_, i) => { const x = 174 + i * 6.5; return C(x, 250 + (x - 200) ** 2 / 60, 4, "#fff", `stroke="#d8d2d8"`); }).join("");
+    case "heart": return Line("M180,248 Q200,276 220,248", "#e3b23c", 2) + heart(200, 276, 8, "#ff4d6d");
+    case "scarf": return P("M170,244 Q200,262 230,244 L234,264 Q200,284 166,264 Z", "#ff9f43", "#d97a1f") + P("M212,262 L224,334 L206,334 L203,268 Z", "#ff9f43", "#d97a1f")
+      + Line("M208,334 L208,342 M214,334 L214,342 M220,334 L220,342", "#d97a1f", 2);
+    case "choker": return Line("M182,236 Q200,246 218,236", "#2b2d42", 6) + C(200, 244, 4, "#c77dff");
+  }
+  return "";
+}
+function handItem(st) {
+  switch (st.hand) {
+    case "purse": return Line("M270,444 Q283,416 296,444", "#c9306a", 3) + P("M262,446 h44 l-4,36 h-36 Z", "#ff4d8d", "#c9306a") + C(284, 456, 4, "#ffd34d");
+    case "wand": return Line("M283,446 L318,372", "#c99a1a", 4) + star(320, 366, 15, "#ffd34d", `stroke="#c99a1a" stroke-width="2"`) + sparkle(342, 350, 6, "#fff6a8") + sparkle(300, 344, 5, "#fff6a8");
+    case "bouquet": return [[300, 398, "#ff7eb6"], [284, 392, "#ffd93d"], [314, 412, "#c77dff"], [292, 410, "#ff9f43"]].map(([x, y, c]) => Line(`M283,452 L${x},${y}`, "#3fae5a", 3) + C(x, y, 9, c) + C(x, y, 3, "#fff3a8")).join("")
+      + P("M272,432 L296,432 L284,470 Z", "#ffffff", "#e0cfe0");
+    case "mic": return P("M278,450 L288,450 L286,486 L280,486 Z", "#2b2d42") + C(283, 440, 11, "#9aa0b5", `stroke="#6b7086" stroke-width="2"`);
+    case "balloon": return Line("M283,440 Q302,380 318,302", "#8a6f94", 1.5) + El(320, 270, 26, 32, "#ff4d6d") + P("M314,301 L326,301 L320,309 Z", "#ff4d6d") + El(311, 258, 6, 10, "#fff", `opacity=".5"`);
+    case "icecream": return P("M272,430 L294,430 L283,466 Z", "#e0a458", "#b97d38") + C(283, 420, 12, "#ff9ad5") + C(283, 402, 11, "#9be7c4") + C(286, 390, 4, "#d62839");
+    case "teddy": return C(304, 474, 20, "#b97d4a") + C(304, 446, 15, "#b97d4a") + C(292, 434, 6, "#b97d4a") + C(316, 434, 6, "#b97d4a") + El(304, 451, 6, 4, "#e8c19a")
+      + C(299, 443, 2, "#3d2346") + C(309, 443, 2, "#3d2346") + C(304, 478, 8, "#e8c19a");
+  }
+  return "";
+}
+function renderSVG(st, px) {
+  const sk = st.skin, ko = shade(sk, .8);
+  let s = `<defs>${patDefs(st, px)}</defs>` + scene(st.scene, px) + backItem(st) + hairBack(st);
+  s += P(LEG_L, sk, ko) + P(LEG_R, sk, ko) + El(179, 650, 18, 8, sk) + El(221, 650, 18, 8, sk);
+  s += P(TORSO, sk, ko) + `<rect x="187" y="200" width="26" height="62" rx="10" fill="${sk}"/>` + Line(ARM_L, sk, 24) + Line(ARM_R, sk, 24);
+  if (st.dress === "none") { const b = BOTTOMS.find((x) => x[0] === st.bottom); if (b) s += b[4](fillOf(st, px, "bottom"), outOf(st, "bottom"), st); }
+  s += shoe(st.shoes, 179, fillOf(st, px, "shoes"), outOf(st, "shoes")) + shoe(st.shoes, 221, fillOf(st, px, "shoes"), outOf(st, "shoes"));
+  if (st.dress === "none") { const t = TOPS.find((x) => x[0] === st.top); if (t) s += t[4](fillOf(st, px, "top"), outOf(st, "top"), st); }
+  else { const d = DRESSES.find((x) => x[0] === st.dress); if (d) s += d[4](fillOf(st, px, "dress"), outOf(st, "dress"), st); }
+  s += C(117, 444, 13, sk) + C(283, 444, 13, sk);
+  if (st.nails !== "none") s += [[110, 453], [117, 456], [124, 453], [276, 453], [283, 456], [290, 453]].map(([x, y]) => El(x, y, 2.6, 3.4, st.nails)).join("");
+  s += necklace(st) + handItem(st);
+  s += El(136, 160, 9, 13, sk) + El(264, 160, 9, 13, sk) + El(200, 150, 64, 72, sk);
+  s += face(st) + hairFront(st) + earrings(st) + headItem(st) + glasses(st);
+  return s;
+}
+
+/* ---------- UI ---------- */
+const $ = (id) => document.getElementById(id);
+const opt = (key, val, name, icon) => `<button class="opt${S[key] === val ? " on" : ""}" data-k="${key}" data-v="${val}"><span class="ic">${icon}</span>${name}</button>`;
+const choice = (title, key, list) => `<div class="group"><h3>${title}</h3><div class="opts">${list.map((i) => opt(key, i[0], i[1], i[2])).join("")}</div></div>`;
+function swatches(title, key, colors, none, sub) {
+  const cur = sub ? S[key][sub] : S[key];
+  return `<div class="group"><h3>${title}</h3><div class="sw">${none ? `<button class="none${cur === "none" ? " on" : ""}" data-k="${key}" data-v="none" title="None">none</button>` : ""}`
+    + colors.map((c) => `<button class="${cur === c ? "on" : ""}" style="background:${c}" data-k="${key}"${sub ? ` data-s="${sub}"` : ""} data-v="${c}" title="${c}"></button>`).join("") + "</div></div>";
+}
+const patterns = (cat) => `<div class="group"><h3>Pattern</h3><div class="opts">${PATTERNS.map(([v, n, i]) => `<button class="opt${S.pat[cat] === v ? " on" : ""}" data-k="pat" data-s="${cat}" data-v="${v}"><span class="ic">${i}</span>${n}</button>`).join("")}</div></div>`;
+const toggle = (title, key, icon) => `<div class="group"><h3>${title}</h3><div class="opts">${opt(key, false, "Off", "🚫")}${opt(key, true, "On", icon)}</div></div>`;
+const TABS = [
+  ["me", "👧 Me", () => swatches("Skin", "skin", SKINS) + choice("Hair style", "hair", HAIRS) + swatches("Hair color", "hairC", HAIRC) + swatches("Eye color", "eyes", EYEC) + choice("Face", "expr", EXPR)],
+  ["clothes", "👗 Clothes", () => (S.dress !== "none" ? `<p class="muted">You're wearing a dress. Pick a top or bottom to switch back, or choose "No dress".</p>` : "")
+    + choice("Dresses", "dress", DRESSES) + (S.dress !== "none" ? swatches("Dress color", "col", CLOTH, false, "dress") + patterns("dress") : "")
+    + choice("Tops", "top", TOPS) + swatches("Top color", "col", CLOTH, false, "top") + patterns("top")
+    + choice("Bottoms", "bottom", BOTTOMS) + swatches("Bottom color", "col", CLOTH, false, "bottom") + patterns("bottom")
+    + choice("Shoes", "shoes", SHOES) + swatches("Shoe color", "col", CLOTH, false, "shoes")],
+  ["makeup", "💄 Makeup", () => swatches("Eyeshadow", "shadow", SHADOW, true) + toggle("Eyeliner & lashes", "liner", "👁️") + swatches("Blush", "blush", BLUSH, true)
+    + swatches("Lipstick", "lips", LIPS, true) + swatches("Nail polish", "nails", NAILS, true) + toggle("Glitter", "glitter", "✨")
+    + choice("Face gem", "gem", [["none", "None", "🚫"], ["heart", "Heart", "💗"], ["star", "Star", "⭐"], ["rainbow", "Rainbow", "🌈"]])],
+  ["acc", "💍 Accessories", () => choice("On your head", "head", HEADS) + choice("Glasses", "glasses", GLASSES) + choice("Earrings", "ears", EARS)
+    + choice("Necklace", "neck", NECKS) + choice("In your hand", "hand", HANDS) + choice("Wings & capes", "back", BACKS)],
+  ["scene", "🏞️ Scene", () => choice("Where are you?", "scene", SCENES)],
+  ["looks", "⭐ My looks", () => SAVE.looks.length
+    ? `<div class="group"><h3>Tap a look to wear it again</h3><div class="look">${SAVE.looks.map((l, i) => `<div class="card"><button class="card" data-load="${i}" title="Wear this look"><svg viewBox="0 0 400 720">${renderSVG(l, "l" + i)}</svg></button><button class="del" data-del="${i}" title="Delete">✕</button></div>`).join("")}</div></div>`
+    : `<p class="muted">No saved looks yet. Press ⭐ Save look to keep the one you're wearing.</p>`],
+];
+let TAB = "clothes";
+function render() {
+  $("doll").innerHTML = renderSVG(S, "m");
+  $("tabs").innerHTML = TABS.map(([id, name]) => `<button class="${TAB === id ? "on" : ""}" data-tab="${id}">${name}</button>`).join("");
+  $("opts").innerHTML = TABS.find((t) => t[0] === TAB)[2]();
+  $("theme").textContent = THEMES[SAVE.theme] || THEMES.beach;
+  $("stars").textContent = "⭐ " + SAVE.stars;
+  persist();
+}
+function push() { HIST.push(JSON.stringify(S)); if (HIST.length > 60) HIST.shift(); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { TAB = b.dataset.tab; render(); } });
+$("opts").addEventListener("click", (e) => {
+  const ld = e.target.closest("[data-load]"), del = e.target.closest("[data-del]");
+  if (del) { SAVE.looks.splice(+del.dataset.del, 1); render(); return; }
+  if (ld) { push(); S = JSON.parse(JSON.stringify(SAVE.looks[+ld.dataset.load])); TAB = "clothes"; render(); toast("Look loaded! 💖"); return; }
+  const b = e.target.closest("[data-k]"); if (!b) return;
+  const k = b.dataset.k, sub = b.dataset.s; let v = b.dataset.v;
+  if (v === "true") v = true; else if (v === "false") v = false;
+  push();
+  if (sub) S[k][sub] = v; else S[k] = v;
+  if (k === "top" || k === "bottom") S.dress = "none";
+  render();
+});
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+$("random").onclick = () => {
+  push();
+  const useDress = Math.random() < .4;
+  Object.assign(S, { hair: pick(HAIRS)[0], hairC: pick(HAIRC), expr: pick(EXPR)[0], top: pick(TOPS)[0], bottom: pick(BOTTOMS)[0],
+    dress: useDress ? pick(DRESSES.slice(1))[0] : "none", shoes: pick(SHOES)[0], shadow: pick(["none", ...SHADOW]), liner: Math.random() < .5,
+    blush: pick(["none", ...BLUSH]), lips: pick(["none", ...LIPS]), nails: pick(["none", ...NAILS]), glitter: Math.random() < .35, gem: pick(["none", "none", "heart", "star", "rainbow"]),
+    head: pick(HEADS)[0], glasses: pick(["none", "none", ...GLASSES.slice(1).map((g) => g[0])]), ears: pick(EARS)[0], neck: pick(NECKS)[0], hand: pick(HANDS)[0],
+    back: pick(["none", "none", ...BACKS.slice(1).map((g) => g[0])]), scene: pick(SCENES)[0] });
+  for (const c of ["top", "bottom", "dress", "shoes"]) { S.col[c] = pick(CLOTH); S.pat[c] = Math.random() < .3 ? pick(PATTERNS)[0] : "plain"; }
+  render(); toast("Ta-da! 🎲");
+};
+$("undo").onclick = () => { if (!HIST.length) return toast("Nothing to undo"); S = JSON.parse(HIST.pop()); render(); };
+$("reset").onclick = () => { push(); const keep = { skin: S.skin, hair: S.hair, hairC: S.hairC, eyes: S.eyes }; S = Object.assign(JSON.parse(JSON.stringify(DEFAULT)), keep); render(); toast("Fresh start! 🧼"); };
+$("save").onclick = () => { SAVE.looks.unshift(JSON.parse(JSON.stringify(S))); SAVE.looks = SAVE.looks.slice(0, 12); render(); toast("Saved to My looks ⭐"); };
+$("photo").onclick = () => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" width="800" height="1440">${renderSVG(S, "x")}</svg>`;
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })), img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = 800; c.height = 1440; c.getContext("2d").drawImage(img, 0, 0); URL.revokeObjectURL(url);
+    c.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "style-studio.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Photo saved 📸"); });
+  };
+  img.src = url;
+};
+const CHEERS = ["Fabulous! 💖", "Stunning! ✨", "Total superstar! 🌟", "So stylish! 👑", "Runway ready! 💃", "Wow, what a look! 😍"];
+$("runway").onclick = () => {
+  const st = $("stage"); st.classList.remove("walk"); void st.offsetWidth; st.classList.add("walk");
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement("span"); c.className = "confetti"; c.textContent = pick(["🎉", "✨", "💖", "⭐", "🌸", "🎀"]);
+    c.style.left = Math.random() * 95 + "%"; c.style.animationDuration = 2 + Math.random() * 2.5 + "s"; c.style.animationDelay = Math.random() * 1.2 + "s";
+    st.appendChild(c); setTimeout(() => c.remove(), 6000);
+  }
+  toast(pick(CHEERS)); setTimeout(() => st.classList.remove("walk"), 4200);
+};
+/* ---------- style challenge ---------- */
+function chosen() {
+  const out = [], add = (list, id) => { const it = list.find((x) => x[0] === id); if (it && it[3] && id !== "none") out.push(it); };
+  if (S.dress !== "none") add(DRESSES, S.dress); else { add(TOPS, S.top); add(BOTTOMS, S.bottom); }
+  add(SHOES, S.shoes); add(HEADS, S.head); add(GLASSES, S.glasses); add(EARS, S.ears); add(NECKS, S.neck); add(HANDS, S.hand); add(BACKS, S.back); add(SCENES, S.scene);
+  return out;
+}
+function tipFor(theme, have) {
+  const all = [...DRESSES, ...TOPS, ...BOTTOMS, ...SHOES, ...HEADS, ...GLASSES, ...EARS, ...NECKS, ...HANDS, ...BACKS, ...SCENES];
+  const miss = all.filter((i) => i[3] && i[3].includes(theme) && !have.includes(i));
+  return miss.length ? pick(miss) : null;
+}
+$("done").onclick = () => {
+  const th = SAVE.theme, have = chosen(), hits = have.filter((i) => i[3].includes(th));
+  let score = hits.length + ((th === "popstar" || th === "fairy") && S.glitter ? 1 : 0) + ((th === "royal" || th === "popstar") && S.lips !== "none" ? 1 : 0);
+  const stars = score >= 5 ? 3 : score >= 3 ? 2 : score >= 1 ? 1 : 0, tip = stars < 3 ? tipFor(th, have) : null;
+  SAVE.stars += stars;
+  $("mbox").innerHTML = `<div class="big">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div><h2>${stars === 3 ? "Perfect look!" : stars === 2 ? "Great job!" : stars === 1 ? "Nice start!" : "Let's try again!"}</h2>`
+    + `<p>${THEMES[th]}</p>` + (hits.length ? `<p>Love the ${hits.map((i) => i[2] + " " + i[1].toLowerCase()).join(", ")}!</p>` : "")
+    + (tip ? `<p class="muted">Tip: try ${tip[2]} ${tip[1].toLowerCase()}.</p>` : "")
+    + `<p><button class="pill" id="keep">Keep styling</button> <button class="pill solid" id="next">Next challenge ➜</button></p>`;
+  $("modal").classList.add("show"); persist(); render();
+  $("keep").onclick = () => $("modal").classList.remove("show");
+  $("next").onclick = () => { newTheme(); $("modal").classList.remove("show"); };
+  if (stars) $("runway").onclick();
+};
+function newTheme() { const keys = Object.keys(THEMES).filter((k) => k !== SAVE.theme); SAVE.theme = pick(keys); render(); toast("New challenge: " + THEMES[SAVE.theme]); }
+$("newTheme").onclick = newTheme;
+$("modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("modal").classList.remove("show"); });
+window.__ss = { S: () => S, set: (o) => { Object.assign(S, o); render(); }, renderSVG, TOPS, BOTTOMS, DRESSES, SHOES, HAIRS, HEADS, GLASSES, EARS, NECKS, HANDS, BACKS, SCENES, EXPR, PATTERNS, tabs: TABS.map((t) => t[0]), tab: (t) => { TAB = t; render(); } };
+render();
+</script>
+</body>
+</html>
 
