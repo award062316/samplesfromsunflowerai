@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Anniversary Card</title>
+<!--
+  Anniversary card: a printable 5 x 7 in greeting card in a single HTML file.
+  Sunflower AI Studio · https://sunflowerstudio.net
+  Made with Card Studio. No scripts, no external files: open it in a browser or print it.
+-->
+<style>
+  :root {
+    --paper: #fff7f9;           /* page background */
+    --card-top: #fff1f4;        /* card gradient */
+    --card-bottom: #fde2e8;
+    --accent: #e11d48;          /* rose */
+    --accent-soft: #fb7185;
+    --gold: #c9a227;            /* anniversary gold */
+    --title: #881337;
+    --sub: #be123c;
+    --body: #57534e;
+    --fold: #fecdd3;
+  }
+  @page { size: 5in 7in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--paper);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .card {
+    width: 5in;
+    max-width: 100%;
+    height: 7in;
+    background: linear-gradient(180deg, var(--card-top) 0%, var(--card-bottom) 100%);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(136, 19, 55, 0.12);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card::before {                /* gold ribbon across the top */
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--gold), #f3d36b, var(--gold));
+  }
+  .glow {                        /* soft rose glow in the corner */
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(251, 113, 133, 0.18) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .front, .inside {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .front { border-bottom: 2px dashed var(--fold); }   /* the fold line */
+  .rings {
+    font-size: 56px;
+    margin-bottom: 16px;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+  h1 {
+    font-size: 32px;
+    color: var(--title);
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .sub {
+    font-size: 15px;
+    color: var(--sub);
+    margin-top: 8px;
+    font-style: italic;
+  }
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 18px auto 0;
+  }
+  .inside h2 {
+    font-size: 22px;
+    color: var(--title);
+    margin-bottom: 16px;
+  }
+  .inside p {
+    font-size: 15px;
+    color: var(--body);
+    line-height: 1.8;
+    max-width: 90%;
+  }
+  .signature {
+    margin-top: 24px;
+    font-size: 14px;
+    color: var(--accent);
+    font-style: italic;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rings { animation: none; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="Happy Anniversary greeting card">
+  <div class="glow" aria-hidden="true"></div>
+  <section class="front">
+    <div class="rings" aria-hidden="true">&#128141;</div>
+    <h1>Happy Anniversary</h1>
+    <div class="sub">Here's to every year, and every year to come</div>
+    <div class="divider" aria-hidden="true"></div>
+  </section>
+  <section class="inside">
+    <h2>Still Choosing You</h2>
+    <p>Through every season, every laugh and every ordinary day, you are my favorite part of this life. Thank you for the love we've built, and for all the memories still ahead of us.</p>
+    <div class="signature">With all my love,<br>[Your Name]</div>
+  </section>
+</main>
+</body>
+</html>
