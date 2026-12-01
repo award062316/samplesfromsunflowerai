@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Card</title>
+<!--
+  Birthday card: a printable 5 x 7 in greeting card in a single HTML file.
+  Sunflower AI Studio · https://sunflowerstudio.net
+  Made with Card Studio. No scripts, no external files: open it in a browser or print it.
+-->
+<style>
+  :root {
+    --paper: #f5f5f0;           /* page background */
+    --card-top: #fefce8;        /* card gradient */
+    --card-mid: #fef9c3;
+    --ribbon: #f59e0b;          /* sunflower gold */
+    --ribbon-light: #fbbf24;
+    --title: #92400e;
+    --sub: #a16207;
+    --body: #57534e;
+    --sign: #78716c;
+    --fold: #e5e7eb;
+  }
+  @page { size: 5in 7in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--paper);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .card {
+    width: 5in;
+    max-width: 100%;
+    height: 7in;
+    background: linear-gradient(180deg, var(--card-top) 0%, var(--card-mid) 40%, #fff 100%);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card::before {                /* gold ribbon across the top */
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--ribbon), var(--ribbon-light), var(--ribbon));
+  }
+  .front, .inside {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .front { border-bottom: 2px dashed var(--fold); }   /* the fold line */
+  .balloon {
+    font-size: 72px;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  h1 {
+    font-size: 36px;
+    color: var(--title);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .sub {
+    font-size: 16px;
+    color: var(--sub);
+    margin-top: 8px;
+    font-style: italic;
+  }
+  .inside h2 {
+    font-size: 22px;
+    color: var(--title);
+    margin-bottom: 16px;
+  }
+  .inside p {
+    font-size: 15px;
+    color: var(--body);
+    line-height: 1.8;
+    max-width: 90%;
+  }
+  .signature {
+    margin-top: 24px;
+    font-size: 14px;
+    color: var(--sign);
+    font-style: italic;
+  }
+  .confetti {                    /* little colored dots */
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+  .c1 { top: 10%; left: 10%; background: #f59e0b; }
+  .c2 { top: 15%; right: 15%; background: #ef4444; }
+  .c3 { top: 30%; left: 5%; background: #3b82f6; }
+  .c4 { bottom: 20%; right: 10%; background: #10b981; }
+  .c5 { bottom: 30%; left: 15%; background: #8b5cf6; }
+  @media (prefers-reduced-motion: reduce) {
+    .balloon { animation: none; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="Happy Birthday greeting card">
+  <section class="front">
+    <div class="balloon" aria-hidden="true">&#127880;</div>
+    <h1>Happy Birthday</h1>
+    <div class="sub">Wishing you a day filled with joy</div>
+  </section>
+  <section class="inside">
+    <h2>Celebrate!</h2>
+    <p>May your year ahead be filled with wonderful moments, great adventures, and all the happiness you deserve. Here's to another trip around the sun!</p>
+    <div class="signature">With warm wishes,<br>[Your Name]</div>
+  </section>
+  <div class="confetti c1" aria-hidden="true"></div>
+  <div class="confetti c2" aria-hidden="true"></div>
+  <div class="confetti c3" aria-hidden="true"></div>
+  <div class="confetti c4" aria-hidden="true"></div>
+  <div class="confetti c5" aria-hidden="true"></div>
+</main>
+</body>
+</html>
