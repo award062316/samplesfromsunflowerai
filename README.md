@@ -1,38 +1,16 @@
-# 🎈 Birthday Card
+# 🌻 Samples from Sunflower AI Studio
 
-A printable **5 × 7 inch** birthday greeting card in one HTML file. It has a front and an inside, a sunflower-gold design, confetti dots and a floating balloon. It uses no JavaScript, no frameworks and no external files.
+Small, self-contained web projects built by **[Sunflower AI Studio](https://sunflowerstudio.net)**. Each one is a single HTML file: no frameworks, no build step, nothing to install. Open `index.html` in a browser and it runs.
 
-This sample comes from **Card Studio**, the AI-assisted card generator built by [Sunflower AI Studio](https://sunflowerstudio.net). Card Studio writes the message and picks a style, and the output is a clean, self-contained page like this one.
+| Sample | What it is |
+|---|---|
+| [🎈 Birthday Card](birthday-card/) | A printable 5 × 7 in birthday card made with **Card Studio**, our AI-assisted card generator. Front and inside, easy to restyle with CSS variables. |
+| [👗 Style Studio](style-studio/) | A dress-up and makeup game for kids. Outfits, hair, makeup, color swatches, style challenges and saved looks. Works with touch on tablets. |
 
-## Try it
+Each folder has its own README with details on how to use and customize it.
 
-- **View:** open `index.html` in any browser.
-- **Print:** press **Ctrl+P** / **⌘P**, set the paper size to **5 × 7 in** (or Letter), turn margins **off** and turn background graphics **on**.
-- **Personalize:** edit the text in the `<section class="front">` and `<section class="inside">` blocks, and replace `[Your Name]`.
+## About Sunflower AI Studio
 
-## Restyle it
+A women-owned AI consultancy in Northwest Arkansas. We help businesses use AI in practical, safe ways, from strategy and team training to custom tools and apps like these.
 
-All the main colors are CSS variables at the top of the `<style>` block:
-
-```css
-:root {
-  --ribbon: #f59e0b;   /* sunflower gold */
-  --title:  #92400e;
-  --card-top: #fefce8;
-}
-```
-
-Change those values for a new theme. The confetti colors are in `.c1` to `.c5`.
-
-## Built with care
-
-- **Print-ready:** `@page` sets the exact card size, and print styles remove the shadows.
-- **Accessible:** semantic sections, ARIA labels, decorative elements hidden from screen readers.
-- **Respects motion settings:** the balloon stops floating when the reader has *reduce motion* turned on.
-- **Responsive:** scales down to fit on a phone screen.
-
-## About
-
-**Sunflower AI Studio** is a women-owned AI consultancy in Northwest Arkansas. We help businesses use AI in practical, safe ways, from strategy and team training to custom tools like this one. 🌻
-
-[sunflowerstudio.net](https://sunflowerstudio.net)
+🌐 [sunflowerstudio.net](https://sunflowerstudio.net)
